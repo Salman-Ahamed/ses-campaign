@@ -1,0 +1,12 @@
+node_modules
+
+# SMTP credentials
+.env*
+!.env.example
+
+# personal data: recipient lists, who got which mail, a rendered mail
+*.csv
+*.xls
+*.xlsx
+sent-log.jsonl
+preview.html

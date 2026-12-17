@@ -1,0 +1,25 @@
+{
+  "name": "ses-campaign",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Send personalised email campaigns through Amazon SES SMTP from the command line",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "verify": "node src/verify.ts",
+    "send": "node src/send.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "nodemailer": "^10.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}

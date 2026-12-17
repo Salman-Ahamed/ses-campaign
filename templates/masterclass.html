@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- title-এর লেখাটাই ইমেইলের subject -->
+  <title>ফ্রি মাস্টারক্লাস: {{topic}}</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f3f5;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f5;">
+    <tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;font-family:'Noto Sans Bengali','Hind Siliguri',Vrinda,Arial,sans-serif;font-size:16px;line-height:1.75;color:#1f2937;">
+
+        <!-- হেডার -->
+        <tr><td style="background:#0d1117;padding:22px 32px;">
+          <a href="{{brand_url}}" style="color:#ffffff;font-size:18px;font-weight:bold;text-decoration:none;"><img src="{{brand_logo_url}}" height="40" alt="{{brand_name}}" style="display:block;border:0;"></a>
+        </td></tr>
+
+        <!-- মূল লেখা -->
+        <tr><td style="padding:32px;">
+          <p style="margin:0 0 6px;font-weight:bold;color:#9a5b00;">ফ্রি লাইভ মাস্টারক্লাস</p>
+          <h1 style="margin:0 0 20px;font-size:24px;line-height:1.45;color:#0d1117;">{{topic}}</h1>
+          <p style="margin:0 0 18px;">প্রিয় {{name|শিক্ষার্থী}},</p>
+          <p style="margin:0 0 18px;">{{topic}} নিয়ে আমাদের ফ্রি লাইভ মাস্টারক্লাসে আপনাকে আমন্ত্রণ।</p>
+          <!-- তারিখ ও সময় -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;background:#0d1117;border-radius:8px;">
+            <tr><td style="padding:20px 24px;color:#ffffff;">
+              <strong style="font-size:21px;color:#f7a11a;">{{date}}</strong><br>
+              {{time}}, অনলাইনে লাইভ
+            </td></tr>
+          </table>
+          <p style="margin:0 0 18px;">যোগ দিতে আগে রেজিস্ট্রেশন করতে হবে। রেজিস্ট্রেশন সম্পূর্ণ ফ্রি।</p>
+          <!-- বাটন -->
+          <p style="margin:28px 0 8px;">
+            <a href="{{link}}" style="display:inline-block;background:#f7a11a;color:#0d1117;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:6px;">ফ্রি রেজিস্ট্রেশন করুন</a>
+          </p>
+        </td></tr>
+
+        <!-- ফুটার: আনসাবস্ক্রাইব লিংক মুছবেন না -->
+        <tr><td style="padding:20px 32px 28px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.7;color:#4b5563;">
+          {{brand_name}}, {{brand_address}}<br>
+          এমন ইমেইল আর পেতে না চাইলে <a href="mailto:{{contact_email}}?subject=unsubscribe" style="color:#4b5563;">আনসাবস্ক্রাইব করুন</a>।
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
