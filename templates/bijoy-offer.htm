@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- title-এর লেখাটাই ইমেইলের subject -->
+  <title>বিজয় অফার আজকেই শেষ: {{course}}</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f3f5;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f5;">
+    <tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;font-family:'Noto Sans Bengali','Hind Siliguri',Vrinda,Arial,sans-serif;font-size:16px;line-height:1.75;color:#1f2937;">
+
+        <!-- হেডার -->
+        <tr><td style="padding:28px 32px 0;">
+          <a href="{{brand_url}}" style="color:#111827;font-size:18px;font-weight:bold;text-decoration:none;"><img src="{{brand_logo_url}}" height="40" alt="{{brand_name}}" style="display:block;border:0;"></a>
+        </td></tr>
+
+        <!-- মূল লেখা -->
+        <tr><td style="padding:20px 32px 0;">
+          <h1 style="margin:0 0 14px;font-size:22px;line-height:1.45;color:#111827;">বিজয় দিবস উপলক্ষে {{course}}-এ বিজয় অফার</h1>
+          <p style="margin:0 0 16px;">আজকের মেইলটা একদম ছোট্ট। বিজয় দিবস উপলক্ষে আমাদের {{course}}-এ চলছে বিজয় অফার, আর অফারটা আজকেই শেষ। এতদিন যারা ভাবছিলেন শুরু করবেন কিনা, তাদের জন্য এটাই ভালো সময়।</p>
+          <p style="margin:0;">কুপন কোড = <strong style="color:#111827;letter-spacing:1px;">{{coupon}}</strong></p>
+        </td></tr>
+
+        <!-- ব্যানার -->
+        <tr><td align="center" style="padding:24px 32px 0;">
+          <a href="{{link}}" style="text-decoration:none;"><img src="{{banner_url}}" width="536" alt="{{course}} বিজয় অফার" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;"></a>
+        </td></tr>
+
+        <!-- বাটন -->
+        <tr><td align="center" style="padding:24px 32px 0;">
+          <a href="{{link}}" style="display:inline-block;background:#d90f1c;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 32px;border-radius:4px;">{{course}}-এ ভর্তি হোন</a>
+        </td></tr>
+
+        <tr><td style="padding:20px 32px 32px;font-size:14px;">
+          <p style="margin:0;">উপরের বাটনে ক্লিক করে পেমেন্টের সময় কুপন কোড <strong>{{coupon}}</strong> বসালেই বিজয় অফারটা পেয়ে যাবেন।</p>
+        </td></tr>
+
+        <!-- ফুটার: আনসাবস্ক্রাইব লিংক মুছবেন না -->
+        <tr><td style="padding:20px 32px 28px;border-top:1px solid #e5e7eb;background:#fafafa;font-size:13px;line-height:1.7;color:#4b5563;">
+          {{brand_name}}, {{brand_address}}<br>
+          এমন ইমেইল আর পেতে না চাইলে <a href="mailto:{{contact_email}}?subject=unsubscribe" style="color:#4b5563;">আনসাবস্ক্রাইব করুন</a>।
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
