@@ -16,3 +16,12 @@ export function createMailer() {
     { from: env.MAIL_FROM },
   );
 }
+
+// Checks the connection without sending mail; always closes the transport.
+export async function verifyMailer(transport: { verify(): Promise<unknown>; close(): void }): Promise<void> {
+  try {
+    await transport.verify();
+  } finally {
+    transport.close();
+  }
+}

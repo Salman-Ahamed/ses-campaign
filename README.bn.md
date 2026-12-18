@@ -38,6 +38,7 @@ node src/send.ts --to someone@x.com --subject "Hi" --text "Hello"
 
 - HTML পাঠাতে `--html "<p>Hello</p>"` যোগ করুন।
 - একাধিক প্রাপক হলে কমা দিন: `--to "a@x.com,b@y.com"`। একটার পর একটা, প্রত্যেকের কাছে আলাদা ইমেইল যাবে।
+- `node src/send.ts --help` অপশন আর টেমপ্লেটের তালিকা দেখায়; `--version` ভার্সন দেখায়।
 
 ## CSV থেকে পাঠানো
 
@@ -53,24 +54,25 @@ node src/send.ts --csv students.csv --subject "Hi" --text "Hello" --dry-run
 
 - একই ঠিকানা কয়েকবার থাকলেও একটাই ইমেইল যাবে। ভুল ঠিকানা বাদ যাবে, আর স্ক্রিনে দেখাবে।
 - কাকে পাঠানো হয়েছে তা `sent-log.jsonl`-এ জমা থাকে। মাঝপথে থামলে একই কমান্ড আবার চালান, শুধু বাকিরা পাবে।
-- হিসাব রাখা হয় **subject** ধরে। লেখা বদলালেও subject এক থাকলে আগে যারা পেয়েছে তারা আর পাবে না। নতুন ইমেইলে নতুন subject দিন।
+- হিসাব রাখা হয় **key** ধরে: ডিফল্টে subject, আর `--log-key` দিলে সেটা। লেখা বদলালেও subject এক থাকলে আগে যারা পেয়েছে তারা আর পাবে না। নতুন ইমেইলে নতুন subject দিন, বা একই subject-এ আলাদা ক্যাম্পেইন হলে `--log-key` দিন।
+- সাময়িক 4xx error দুবার backoff দিয়ে আবার চেষ্টা করা হয় (২ সেকেন্ড, তারপর ৪ সেকেন্ড)। তবু 450 এলে শুধু ওই ঠিকানা বাদ যায়; login, quota, network আর server error পুরো run থামায় — ঠিক করে একই কমান্ড আবার চালান।
 - একই সময়ে দুটো টার্মিনাল থেকে চালাবেন না, আর `sent-log.jsonl` মুছবেন না।
 
 ## টেমপ্লেট দিয়ে মার্কেটিং ইমেইল
 
 `templates/` ফোল্ডারে প্রতিটা টেমপ্লেটের আলাদা HTML ফাইল আছে:
 
-| টেমপ্লেট | কাজ | যে মানগুলো দিতে হবে |
-|---|---|---|
-| `new-batch` | নতুন ব্যাচে ভর্তি | course, start_date, deadline, price, link |
-| `discount` | কুপন ও ছাড় | course, discount, deadline, old_price, price, coupon, link |
-| `masterclass` | ফ্রি মাস্টারক্লাস | topic, date, time, link |
-| `last-call` | ভর্তির শেষ তারিখ | course, deadline, start_date, link |
-| `bijoy-offer` | ছোট মেয়াদের অফার | course, coupon, banner_url, link |
+| টেমপ্লেট      | কাজ               | যে মানগুলো দিতে হবে                                        |
+| ------------- | ----------------- | ---------------------------------------------------------- |
+| `new-batch`   | নতুন ব্যাচে ভর্তি | course, start_date, deadline, price, link                  |
+| `discount`    | কুপন ও ছাড়       | course, discount, deadline, old_price, price, coupon, link |
+| `masterclass` | ফ্রি মাস্টারক্লাস | topic, date, time, link                                    |
+| `last-call`   | ভর্তির শেষ তারিখ  | course, deadline, start_date, link                         |
+| `bijoy-offer` | ছোট মেয়াদের অফার | কিছুই না (সব লেখা টেমপ্লেটে ফিক্সড)                        |
 
-`banner_url` হলো `bijoy-offer`-এর ব্যানার ছবি; এটা অবশ্যই absolute `https://` URL হতে হবে, কারণ অনেক ইমেইল অ্যাপ `http://` ছবি দেখায় না।
+`bijoy-offer` একটা ক্যাম্পেইনের জন্য লেখা (কোর্স, কুপন কোড আর লিংক HTML-এ ফিক্সড), তাই এতে `--set` লাগে না। `templates/bijoy-offer.png` ছবিটা বাটনের উপরে ছোট border-সহ (১৮০px) দেখায় আর inline attach হয়, আলাদা URL লাগে না।
 
-সব টেমপ্লেটে `link` দিতে হবে, বাটনে চাপলে এই পেজ খুলবে। `name` ঐচ্ছিক, না থাকলে "শিক্ষার্থী" বসবে।
+বাকি টেমপ্লেটে `link` দিতে হবে, বাটনে চাপলে এই পেজ খুলবে। `name` ঐচ্ছিক, না থাকলে "শিক্ষার্থী" বসবে।
 
 ```
 node src/send.ts --csv students.csv --template masterclass --set "topic=AI Agent" --set "date=২৫ ডিসেম্বর" --set "time=রাত ৯টা" --set "link=https://example.com/masterclass" --dry-run
@@ -82,7 +84,7 @@ node src/send.ts --csv students.csv --template masterclass --set "topic=AI Agent
 - `{{name|শিক্ষার্থী}}` মানে নাম না থাকলে "শিক্ষার্থী" বসবে।
 - কোনো মান বাদ পড়লে একটা ইমেইলও যাবে না, কোনটা নেই তা দেখাবে।
 
-**নতুন টেমপ্লেট:** `templates/`-এর যেকোনো একটা `.html` কপি করে নতুন নাম দিন, তারপর লেখা আর ডিজাইন বদলান। `<title>`-এর লেখাটাই ইমেইলের subject। ডিজাইন `style="..."` দিয়ে করুন, কারণ অনেক ইমেইল অ্যাপ আলাদা CSS বা JavaScript চালায় না। HTML না দেখানো অ্যাপের জন্য সাধারণ লেখার ভার্সন টুলটা নিজেই বানায়। নিচের আনসাবস্ক্রাইব লিংক মুছবেন না।
+**নতুন টেমপ্লেট:** `templates/`-এর যেকোনো একটা `.html` কপি করে নতুন নাম দিন, তারপর লেখা আর ডিজাইন বদলান। `<title>`-এর লেখাটাই ইমেইলের subject। ডিজাইন `style="..."` দিয়ে করুন, কারণ অনেক ইমেইল অ্যাপ আলাদা CSS বা JavaScript চালায় না। HTML না দেখানো অ্যাপের জন্য সাধারণ লেখার ভার্সন টুলটা নিজেই বানায়। নিচের আনসাবস্ক্রাইব লিংক মুছবেন না। নিজের ছবি বসাতে `templates/`-এ `<name>.jpeg` (বা `.jpg`, `.png`, `.webp`, `.gif`) রেখে HTML-এ `<img src="cid:<name>">` লিখুন; টুলটা ছবিটা inline attach করে।
 
 ## আনসাবস্ক্রাইব
 
@@ -90,9 +92,9 @@ node src/send.ts --csv students.csv --template masterclass --set "topic=AI Agent
 
 ## লিমিট
 
-- টুলটা সেকেন্ডে ১০টির বেশি পাঠায় না। SES console-এর **Account dashboard**-এ আপনার অ্যাকাউন্টের লিমিট দেখুন। সেকেন্ডে ১০টির কম হলে `src/campaign.ts`-এর `GAP_MS` বাড়ান।
-- নতুন SES অ্যাকাউন্ট Sandbox-এ থাকে: শুধু verify করা ঠিকানায়, দিনে ২০০টি, সেকেন্ডে ১টি (`GAP_MS` = 1000)। অন্যদের পাঠানোর আগে SES console থেকে production access নিন। প্রতিটা region-এর অনুমোদন আলাদা।
-- `--to` দিয়ে পাঠালে কাকে পাঠানো হয়েছে টুলটা মনে রাখে না। একই কমান্ড আবার চালালে সবাই আবার ইমেইল পাবে।
+- টুলটা সেকেন্ডে ১০টির বেশি পাঠায় না (`GAP_MS` = 100)। SES console-এর **Account dashboard**-এ আপনার অ্যাকাউন্টের লিমিট দেখুন। সেকেন্ডে ১০টির কম হলে `.env`-এ `GAP_MS` বাড়ান, বা `--gap-ms 1000` দিন।
+- নতুন SES অ্যাকাউন্ট Sandbox-এ থাকে: শুধু verify করা ঠিকানায়, দিনে ২০০টি, সেকেন্ডে ১টি (`GAP_MS=1000`)। অন্যদের পাঠানোর আগে SES console থেকে production access নিন। প্রতিটা region-এর অনুমোদন আলাদা।
+- `--to` দিয়ে পাঠালে টুলটা কাকে পাঠানো হয়েছে মনে রাখে না (তাই একই কমান্ড আবার চালালে সবাই আবার পাবে); `--log-key` দিলে মনে রাখে।
 
 ## কানেক্ট না হলে
 

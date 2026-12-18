@@ -1,14 +1,9 @@
 import { explainError } from './explain-error.ts';
-import { createMailer } from './mailer.ts';
+import { createMailer, verifyMailer } from './mailer.ts';
 
 try {
-  const transport = createMailer();
-  try {
-    await transport.verify();
-    console.log('SMTP OK');
-  } finally {
-    transport.close();
-  }
+  await verifyMailer(createMailer());
+  console.log('SMTP OK');
 } catch (err) {
   console.error(explainError(err as Error));
   process.exitCode = 1;

@@ -3,10 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMails, parseCli, pickPeople, sendAll, type Mail } from '../src/campaign.ts';
+import { buildMails, isValidEmail, parseCli, parseGapMs, pickPeople, sendAll, VERSION, type Mail } from '../src/campaign.ts';
 import { readEnv } from '../src/config.ts';
 import { parseCsv, readPeople } from '../src/csv.ts';
 import { explainError, type SmtpError } from '../src/explain-error.ts';
+import { verifyMailer } from '../src/mailer.ts';
 import { openSentLog } from '../src/sent-log.ts';
 import { fill, loadTemplate } from '../src/template.ts';
 
@@ -125,25 +126,115 @@ test('every template renders with no placeholder left and an unsubscribe link', 
   const values = Object.fromEntries(
     ['course', 'start_date', 'deadline', 'price', 'old_price', 'discount', 'coupon', 'topic', 'date', 'time'].map((key) => [key, 'A & $& B']),
   );
-  const shared = { ...values, ...BRAND, link: 'https://example.com/join', banner_url: 'https://example.com/banner.png' };
+  const shared = { ...values, ...BRAND, link: 'https://example.com/join' };
   const names = fs
     .readdirSync(path.join(import.meta.dirname, '../templates'))
     .filter((f) => f.endsWith('.html'))
     .map((f) => f.slice(0, -5));
   for (const name of names) {
-    const [mail] = buildMails([{ email: 'a@x.com', name: '<i>R</i>' }], shared, loadTemplate(name, BRAND)) as [Mail];
+    const template = loadTemplate(name, BRAND);
+    for (const attachment of template.attachments ?? []) assert.ok(fs.existsSync(attachment.path), attachment.cid);
+    const [mail] = buildMails([{ email: 'a@x.com', name: '<i>R</i>' }], shared, template) as [Mail];
     assert.ok(mail.html);
     assert.ok(!/[<>]|&amp;/.test(mail.text.replace('<i>R</i>', '')), name);
     assert.ok(!/{{|}}/.test(mail.subject + mail.html + mail.text), name);
-    assert.ok(mail.html.includes('mailto:support@example.com') && mail.html.includes('href="https://example.com/join"') && mail.html.includes('A &amp; $&amp; B'), name);
+    assert.ok(mail.html.includes('mailto:support@example.com'), name);
+    if (name === 'bijoy-offer') assert.ok(mail.html.includes('href="https://www.hablu-programmer.com/courses/ai-agent-automation"'), name);
+    else assert.ok(mail.html.includes('href="https://example.com/join"') && mail.html.includes('A &amp; $&amp; B'), name);
     assert.ok(!mail.html.includes('<i>R</i>'), name);
     assert.ok(mail.list?.unsubscribe === 'support@example.com?subject=unsubscribe' && mail.text.includes('আনসাবস্ক্রাইব করুন: support@example.com'), name);
   }
   assert.throws(() => buildMails([{ email: 'a@x.com' }], { ...shared, link: 'javascript:alert(1)' }, loadTemplate('masterclass', BRAND)), /https/);
+  const [upper] = buildMails([{ email: 'a@x.com' }], { ...shared, link: 'HTTPS://example.com/join' }, loadTemplate('masterclass', BRAND)) as [Mail];
+  assert.ok(upper.html?.includes('HTTPS://example.com/join'));
+  assert.throws(() => buildMails([{ email: 'a@x.com' }], shared, { subject: 'Hi', text: 'x', html: '<img src="http://example.com/b.png">' }), /https/);
+  assert.throws(() => buildMails([{ email: 'a@x.com' }], shared, { subject: 'Hi', text: 'x', html: '<img src="cid:missing">' }), /no attachment/);
+  assert.throws(
+    () => buildMails([{ email: 'a@x.com' }], shared, { subject: 'Hi', text: 'x', html: "<a href='javascript:alert(1)'>x</a>" }),
+    /https/,
+  );
+  const bijoy = loadTemplate('bijoy-offer', BRAND);
+  assert.equal(bijoy.subject, 'কালই শেষ! এআই অটোমেশন কোর্সে বিজয় অফার নেওয়ার শেষ সময়');
+  assert.match(bijoy.text, /কুপন কোড: BIJOY16/);
+  assert.match(bijoy.text, /আগামীকাল ১৯ ডিসেম্বর ২০২৬, শনিবার রাত ১১টা ৫৯ মিনিটের পর কুপনটি অটোমেটিক্যালি বন্ধ হয়ে যাবে/);
+  assert.equal(bijoy.attachments?.length, 1);
+  assert.equal(bijoy.attachments?.[0]?.cid, 'bijoy-offer');
+  assert.ok(bijoy.attachments?.[0]?.filename.endsWith('.png'));
+  assert.ok(bijoy.html?.includes('src="cid:bijoy-offer"') && bijoy.html.includes('width="180"') && bijoy.html.includes('border:1px solid #e5e7eb'));
+  assert.ok(!/{{(course|coupon|link|banner_url)}}|brand_logo_url/.test(bijoy.html ?? ''));
   assert.throws(() => loadTemplate('nope', BRAND), /Available: .*discount/);
 });
 
 test('names an empty setting without printing any value', () => {
   process.env.TEST_SET = 'secret-value';
   assert.throws(() => readEnv('TEST_SET', 'TEST_EMPTY'), (err: Error) => /TEST_EMPTY/.test(err.message) && !/TEST_SET|secret-value/.test(err.message));
+});
+
+test('rejects malformed email addresses', () => {
+  for (const bad of ['a@-x.com', 'a@x-.com', 'a..b@x.com', '.a@x.com', 'a.@x.com', 'a@x..com', 'a@x.c', 'a@x_y.com']) {
+    assert.equal(isValidEmail(bad), false, bad);
+  }
+  for (const good of ['a@x.com', 'first.last+tag@sub.x-y.co.uk', 'A@X.COM']) {
+    assert.equal(isValidEmail(good), true, good);
+  }
+  assert.equal(isValidEmail(`${'a'.repeat(65)}@x.com`), false);
+  assert.deepEqual(parseCli(args('A@X.COM, b@y.com')).people, [{ email: 'a@x.com' }, { email: 'b@y.com' }]);
+});
+
+test('parses --help, --version, --log-key, --gap-ms and GAP_MS', () => {
+  assert.equal(parseCli(['--help']).help, true);
+  assert.equal(parseCli(['-h']).help, true);
+  assert.equal(parseCli(['--version']).version, true);
+  const cli = parseCli([...args('a@x.com'), '--log-key', ' spring ', '--gap-ms', '250']);
+  assert.equal(cli.logKey, 'spring');
+  assert.equal(cli.gapMs, 250);
+  assert.throws(() => parseCli([...args('a@x.com'), '--log-key', '  ']), /--log-key must not be empty/);
+  assert.throws(() => parseCli([...args('a@x.com'), '--gap-ms', 'fast']), /whole number/);
+  assert.equal(parseGapMs(undefined, 'GAP_MS'), undefined);
+  assert.equal(parseGapMs('', 'GAP_MS'), undefined);
+  assert.equal(parseGapMs(' 1000 ', 'GAP_MS'), 1000);
+  assert.throws(() => parseGapMs('1.5', 'GAP_MS'), /whole number/);
+  assert.throws(() => parseGapMs('-5', 'GAP_MS'), /whole number/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../package.json'), 'utf8')) as { version: string };
+  assert.equal(VERSION, pkg.version);
+});
+
+test('retries a temporary 4xx error, then sends', async () => {
+  let attempts = 0;
+  const transport = {
+    async sendMail(_mail: Mail) {
+      attempts++;
+      if (attempts === 1) throw smtpError('451 Local error in processing', 451);
+      return { messageId: '<id>' };
+    },
+  };
+  assert.equal(await sendAll(transport, [mailTo('a@x.com')], undefined, { retryDelayMs: 1 }), true);
+  assert.equal(attempts, 2);
+});
+
+test('skips a mailbox that still says 450 after retries, and sends the rest', async () => {
+  const calls: string[] = [];
+  const transport = {
+    async sendMail(mail: Mail) {
+      calls.push(mail.to);
+      if (mail.to === 'a@x.com') throw smtpError('450 Mailbox unavailable', 450);
+      return { messageId: '<id>' };
+    },
+  };
+  assert.equal(await sendAll(transport, [mailTo('a@x.com'), mailTo('b@y.com')], undefined, { gapMs: 0, retries: 1, retryDelayMs: 1 }), false);
+  assert.deepEqual(calls, ['a@x.com', 'a@x.com', 'b@y.com']);
+});
+
+test('uses a custom gap between mails', async () => {
+  const transport = fakeTransport();
+  await sendAll(transport, [mailTo('a@x.com'), mailTo('b@y.com')], undefined, { gapMs: 20 });
+  assert.ok(transport.calls[1]!.at - transport.calls[0]!.at >= 15);
+});
+
+test('verifyMailer closes the transport on success and failure', async () => {
+  let closed = 0;
+  await verifyMailer({ verify: async () => {}, close: () => { closed++; } });
+  assert.equal(closed, 1);
+  await assert.rejects(() => verifyMailer({ verify: async () => { throw smtpError('Invalid login: 535', 535, 'EAUTH'); }, close: () => { closed++; } }));
+  assert.equal(closed, 2);
 });

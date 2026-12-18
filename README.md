@@ -33,7 +33,9 @@ npm run verify
 node src/send.ts --to "a@example.com,b@example.com" --subject "Hi" --text "Hello"
 ```
 
-Add `--html "<p>Hello</p>"` for an HTML version. Each person gets a separate mail. The tool does not remember `--to` sends, so running the command again sends the mail again.
+Add `--html "<p>Hello</p>"` for an HTML version. Each person gets a separate mail. The tool does not remember `--to` sends, so running the command again sends the mail again; pass `--log-key <key>` to remember them.
+
+`node src/send.ts --help` lists the options and templates; `--version` prints the version.
 
 ## Send to a CSV
 
@@ -53,22 +55,23 @@ node src/send.ts --csv people.csv --subject "Hi {{name|there}}" --text "Hello" -
 
 - Invalid addresses are skipped and listed. Duplicates get one mail.
 - Accepted mails are recorded in `sent-log.jsonl`. If a run stops, run the same command again and only the rest get the mail.
-- The record is kept **per subject**. Use a new subject for a new campaign, or people who got the old one are skipped.
+- The record is kept **per key**: the subject by default, or the value of `--log-key`. Use a new subject for a new campaign, or people who got the old one are skipped.
+- A temporary 4xx error is retried twice with backoff (2 seconds, then 4 seconds). A mailbox that still answers 450 is skipped; login, quota, network and server errors stop the run so you can fix the problem and run the same command again.
 - Do not run two sends at the same time, and do not delete `sent-log.jsonl`.
 
 ## Templates
 
 The templates in `templates/` are written in Bengali for an online school. Use them as they are, or copy one and change the text.
 
-| Template | For | Values it needs |
-|---|---|---|
-| `new-batch` | A new course batch | course, start_date, deadline, price, link |
-| `discount` | A coupon | course, discount, deadline, old_price, price, coupon, link |
-| `masterclass` | A free live class | topic, date, time, link |
-| `last-call` | The enrollment deadline | course, deadline, start_date, link |
-| `bijoy-offer` | A short limited-time offer | course, coupon, banner_url, link |
+| Template      | For                        | Values it needs                                            |
+| ------------- | -------------------------- | ---------------------------------------------------------- |
+| `new-batch`   | A new course batch         | course, start_date, deadline, price, link                  |
+| `discount`    | A coupon                   | course, discount, deadline, old_price, price, coupon, link |
+| `masterclass` | A free live class          | topic, date, time, link                                    |
+| `last-call`   | The enrollment deadline    | course, deadline, start_date, link                         |
+| `bijoy-offer` | A short limited-time offer | none (all text is fixed in the template)                  |
 
-`banner_url` is the banner image in `bijoy-offer`; it must be an absolute `https://` URL, because many mail apps do not load `http://` images.
+`bijoy-offer` is written for one campaign (course, coupon code and link are fixed in the HTML), so it needs no `--set`. `templates/bijoy-offer.png` is shown as a small bordered image (180px) above the button and is attached inline, so no URL is needed.
 
 ```
 node src/send.ts --csv people.csv --template masterclass --set "topic=AI Agents" --set "date=25 December" --set "time=9 PM" --set "link=https://example.com/class" --dry-run
@@ -82,7 +85,7 @@ With a template, `--dry-run` also writes the first mail to `preview.html`. Open 
 - `{{name|Student}}` uses "Student" when there is no name.
 - `{{brand_name}}`, `{{brand_url}}`, `{{brand_logo_url}}`, `{{brand_address}}` and `{{contact_email}}` come from `.env`.
 
-**Make your own:** copy an `.html` file in `templates/`. The `<title>` is the mail subject. Use inline `style="..."`, because many mail apps ignore other CSS. The plain text version is made for you. Keep the unsubscribe link.
+**Make your own:** copy an `.html` file in `templates/`. The `<title>` is the mail subject. Use inline `style="..."`, because many mail apps ignore other CSS. The plain text version is made for you. Keep the unsubscribe link. For a local image, save it as `templates/<name>.jpeg` (or `.jpg`, `.png`, `.webp`, `.gif`) and use `<img src="cid:<name>">`; the tool attaches it inline.
 
 ## Unsubscribes
 
@@ -92,9 +95,9 @@ Only mail people who agreed to hear from you. A high bounce or complaint rate ca
 
 ## Limits
 
-- The tool sends at most 10 mails per second. If your SES limit is lower, raise `GAP_MS` in `src/campaign.ts`.
-- New SES accounts are in the sandbox: verified recipients only, 200 mails a day, 1 per second. Set `GAP_MS` to 1000 there, and request production access in the SES console before you mail anyone else.
-- There is no open or click tracking, no scheduling and no attachments.
+- The tool sends at most 10 mails per second (`GAP_MS` 100). If your SES limit is lower, set `GAP_MS` in `.env`, or pass `--gap-ms 1000`.
+- New SES accounts are in the sandbox: verified recipients only, 200 mails a day, 1 per second. Set `GAP_MS=1000` in `.env` (or pass `--gap-ms 1000`) there, and request production access in the SES console before you mail anyone else.
+- There is no open or click tracking, no scheduling and no file attachments (images from `templates/` are attached inline).
 
 ## If it cannot connect
 
