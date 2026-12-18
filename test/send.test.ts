@@ -157,10 +157,11 @@ test('every template renders with no placeholder left and an unsubscribe link', 
   assert.equal(bijoy.subject, 'কালই শেষ! এআই অটোমেশন কোর্সে বিজয় অফার নেওয়ার শেষ সময়');
   assert.match(bijoy.text, /কুপন কোড: BIJOY16/);
   assert.match(bijoy.text, /আগামীকাল ১৯ ডিসেম্বর ২০২৬, শনিবার রাত ১১টা ৫৯ মিনিটের পর কুপনটি অটোমেটিক্যালি বন্ধ হয়ে যাবে/);
+  assert.ok(bijoy.text.includes('এনরোল করে ফেলুন।\nযেকোনো প্রয়োজনে কল করুন: 01409618315'));
   assert.equal(bijoy.attachments?.length, 1);
   assert.equal(bijoy.attachments?.[0]?.cid, 'bijoy-offer');
   assert.ok(bijoy.attachments?.[0]?.filename.endsWith('.png'));
-  assert.ok(bijoy.html?.includes('src="cid:bijoy-offer"') && bijoy.html.includes('width="180"') && bijoy.html.includes('border:1px solid #e5e7eb'));
+  assert.ok(bijoy.html?.includes('src="cid:bijoy-offer"') && bijoy.html.includes('width="340"') && bijoy.html.includes('border:1px solid #e5e7eb'));
   assert.ok(!/{{(course|coupon|link|banner_url)}}|brand_logo_url/.test(bijoy.html ?? ''));
   assert.throws(() => loadTemplate('nope', BRAND), /Available: .*discount/);
 });

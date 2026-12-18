@@ -70,7 +70,7 @@ node src/send.ts --csv students.csv --subject "Hi" --text "Hello" --dry-run
 | `last-call`   | ভর্তির শেষ তারিখ  | course, deadline, start_date, link                         |
 | `bijoy-offer` | ছোট মেয়াদের অফার | কিছুই না (সব লেখা টেমপ্লেটে ফিক্সড)                        |
 
-`bijoy-offer` একটা ক্যাম্পেইনের জন্য লেখা (কোর্স, কুপন কোড আর লিংক HTML-এ ফিক্সড), তাই এতে `--set` লাগে না। `templates/bijoy-offer.png` ছবিটা বাটনের উপরে ছোট border-সহ (১৮০px) দেখায় আর inline attach হয়, আলাদা URL লাগে না।
+`bijoy-offer` একটা ক্যাম্পেইনের জন্য লেখা (কোর্স, কুপন কোড আর লিংক HTML-এ ফিক্সড), তাই এতে `--set` লাগে না। `templates/bijoy-offer.png` ছবিটা বাটনের উপরে ছোট border-সহ (৩৪০px) দেখায় আর inline attach হয়, আলাদা URL লাগে না।
 
 বাকি টেমপ্লেটে `link` দিতে হবে, বাটনে চাপলে এই পেজ খুলবে। `name` ঐচ্ছিক, না থাকলে "শিক্ষার্থী" বসবে।
 

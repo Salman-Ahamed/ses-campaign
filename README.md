@@ -71,7 +71,7 @@ The templates in `templates/` are written in Bengali for an online school. Use t
 | `last-call`   | The enrollment deadline    | course, deadline, start_date, link                         |
 | `bijoy-offer` | A short limited-time offer | none (all text is fixed in the template)                  |
 
-`bijoy-offer` is written for one campaign (course, coupon code and link are fixed in the HTML), so it needs no `--set`. `templates/bijoy-offer.png` is shown as a small bordered image (180px) above the button and is attached inline, so no URL is needed.
+`bijoy-offer` is written for one campaign (course, coupon code and link are fixed in the HTML), so it needs no `--set`. `templates/bijoy-offer.png` is shown as a small bordered image (340px) above the button and is attached inline, so no URL is needed.
 
 ```
 node src/send.ts --csv people.csv --template masterclass --set "topic=AI Agents" --set "date=25 December" --set "time=9 PM" --set "link=https://example.com/class" --dry-run
