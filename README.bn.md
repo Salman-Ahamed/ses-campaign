@@ -62,10 +62,13 @@ node src/send.ts --csv students.csv --subject "Hi" --text "Hello" --dry-run
 
 | টেমপ্লেট | কাজ | যে মানগুলো দিতে হবে |
 |---|---|---|
-| `new-batch` | নতুন ব্যাচে ভর্তি | course, start_date, deadline, price |
-| `discount` | কুপন ও ছাড় | course, discount, deadline, old_price, price, coupon |
-| `masterclass` | ফ্রি মাস্টারক্লাস | topic, date, time |
-| `last-call` | ভর্তির শেষ তারিখ | course, deadline, start_date |
+| `new-batch` | নতুন ব্যাচে ভর্তি | course, start_date, deadline, price, link |
+| `discount` | কুপন ও ছাড় | course, discount, deadline, old_price, price, coupon, link |
+| `masterclass` | ফ্রি মাস্টারক্লাস | topic, date, time, link |
+| `last-call` | ভর্তির শেষ তারিখ | course, deadline, start_date, link |
+| `bijoy-offer` | ছোট মেয়াদের অফার | course, coupon, banner_url, link |
+
+`banner_url` হলো `bijoy-offer`-এর ব্যানার ছবি; এটা অবশ্যই absolute `https://` URL হতে হবে, কারণ অনেক ইমেইল অ্যাপ `http://` ছবি দেখায় না।
 
 সব টেমপ্লেটে `link` দিতে হবে, বাটনে চাপলে এই পেজ খুলবে। `name` ঐচ্ছিক, না থাকলে "শিক্ষার্থী" বসবে।
 

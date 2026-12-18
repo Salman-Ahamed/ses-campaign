@@ -66,6 +66,9 @@ The templates in `templates/` are written in Bengali for an online school. Use t
 | `discount` | A coupon | course, discount, deadline, old_price, price, coupon, link |
 | `masterclass` | A free live class | topic, date, time, link |
 | `last-call` | The enrollment deadline | course, deadline, start_date, link |
+| `bijoy-offer` | A short limited-time offer | course, coupon, banner_url, link |
+
+`banner_url` is the banner image in `bijoy-offer`; it must be an absolute `https://` URL, because many mail apps do not load `http://` images.
 
 ```
 node src/send.ts --csv people.csv --template masterclass --set "topic=AI Agents" --set "date=25 December" --set "time=9 PM" --set "link=https://example.com/class" --dry-run

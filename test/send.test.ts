@@ -125,8 +125,11 @@ test('every template renders with no placeholder left and an unsubscribe link', 
   const values = Object.fromEntries(
     ['course', 'start_date', 'deadline', 'price', 'old_price', 'discount', 'coupon', 'topic', 'date', 'time'].map((key) => [key, 'A & $& B']),
   );
-  const shared = { ...values, ...BRAND, link: 'https://example.com/join' };
-  const names = fs.readdirSync(path.join(import.meta.dirname, '../templates')).map((f) => f.replace('.html', ''));
+  const shared = { ...values, ...BRAND, link: 'https://example.com/join', banner_url: 'https://example.com/banner.png' };
+  const names = fs
+    .readdirSync(path.join(import.meta.dirname, '../templates'))
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => f.slice(0, -5));
   for (const name of names) {
     const [mail] = buildMails([{ email: 'a@x.com', name: '<i>R</i>' }], shared, loadTemplate(name, BRAND)) as [Mail];
     assert.ok(mail.html);
